@@ -116,3 +116,33 @@ class TestDb(unittest.TestCase):
         )
         self.assertEqual(event_arg.data.after, {"existing": True, "updated": True})
         self.assertEqual(event_arg.params, {"itemId": "123"})
+
+    def test_updated_event_when_child_changes_from_string_to_object(self):
+        func = mock.Mock(__name__="example_func_string_to_object")
+        decorated_func = db_fn.on_value_updated(reference="/items/{itemId}")(func)
+
+        event = CloudEvent(
+            attributes={
+                "specversion": "1.0",
+                "id": "id",
+                "source": "//firebase.test/projects/demo-test/instances/my-instance/refs/items/123",
+                "subject": "refs/items/123",
+                "type": "google.firebase.database.ref.v1.updated",
+                "time": "2025-10-30T21:15:51Z",
+                "instance": "my-instance",
+                "ref": "/items/123",
+                "firebasedatabasehost": "my-instance.firebaseio.com",
+                "location": "location",
+            },
+            data={
+                "data": {"count": 1, "status": "pending"},
+                "delta": {"status": {"code": 1}},
+            },
+        )
+
+        decorated_func(event)
+
+        func.assert_called_once()
+        change = func.call_args.args[0].data
+        self.assertEqual(change.before, {"count": 1, "status": "pending"})
+        self.assertEqual(change.after, {"count": 1, "status": {"code": 1}})

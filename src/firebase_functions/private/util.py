@@ -87,8 +87,9 @@ def deep_merge(dict1, dict2):
     result = dict1.copy()
     for key, value in dict2.items():
         if isinstance(value, dict):
-            node = result.get(key, {})
-            result[key] = deep_merge(node, value)
+            node = result.get(key)
+            # A dict replaces a value of any other type, there is nothing to merge.
+            result[key] = deep_merge(node if isinstance(node, dict) else {}, value)
         else:
             result[key] = value
     return result

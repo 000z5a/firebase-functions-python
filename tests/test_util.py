@@ -155,6 +155,12 @@ def test_nested_merge():
     assert result["baz"]["qux"] == "quux"
 
 
+def test_dict_replaces_other_value():
+    dict1 = {"baz": "quux", "foo": "bar"}
+    dict2 = {"baz": {"answer": 33}}
+    assert deep_merge(dict1, dict2) == {"baz": {"answer": 33}, "foo": "bar"}
+
+
 def test_does_not_modify_originals():
     dict1 = {"baz": {"answer": 42, "qux": "quux"}, "foo": "bar"}
     dict2 = {"baz": {"answer": 33}}
